@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!--
+  THÔNG SỐ ROBOT AMR-01. Muốn đổi kích thước robot thì chỉ sửa file này.
+
+  Đơn vị: mét, kilôgam, radian.
+  Hệ trục theo chuẩn ROS (REP 103): X tiến, Y sang trái, Z lên.
+  Gốc base_link nằm giữa trục hai bánh, cao 0,0435 m so với sàn.
+
+  Đổi từ CAD H5 R05 (mm, X tiến, Y lên, Z sang phải):
+      x_ros =  x_cad / 1000
+      y_ros = -z_cad / 1000
+      z_ros =  y_cad / 1000
+
+  [CAD]        lấy từ bản vẽ H5 R05 hoặc các chi tiết mà H5 R05 dùng lại
+  [ƯỚC LƯỢNG]  chưa đo trên robot thật, cần cập nhật sau
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Bánh chủ động [CAD] -->
+  <xacro:property name="wheel_radius" value="0.0435"/>
+  <xacro:property name="wheel_width" value="0.040"/>
+  <!-- Khoảng cách tâm hai lốp. amr_control sẽ dùng đúng số này. -->
+  <xacro:property name="wheel_separation" value="0.284"/>
+
+  <!-- Bi tựa phía sau: vị trí [CAD], bán kính bi [ƯỚC LƯỢNG] -->
+  <xacro:property name="caster_x" value="-0.170"/>
+  <xacro:property name="caster_radius" value="0.0125"/>
+
+  <!-- Vỏ robot [CAD]. *_h là độ cao đo từ mặt sàn. -->
+  <xacro:property name="body_width" value="0.217"/>
+  <xacro:property name="body_bottom_h" value="0.019"/>
+  <xacro:property name="body_front_x_min" value="-0.013"/>
+  <xacro:property name="body_front_x_max" value="0.1225"/>
+  <xacro:property name="body_front_top_h" value="0.2185"/>
+  <xacro:property name="body_rear_x_min" value="-0.222"/>
+  <xacro:property name="body_rear_x_max" value="-0.013"/>
+  <xacro:property name="body_rear_top_h" value="0.1585"/>
+
+  <!-- Cản trước [CAD] -->
+  <xacro:property name="bumper_x" value="0.1214"/>
+  <xacro:property name="bumper_z" value="-0.0085"/>
+  <xacro:property name="bumper_thickness" value="0.006"/>
+  <xacro:property name="bumper_width" value="0.330"/>
+  <xacro:property name="bumper_height" value="0.034"/>
+
+  <!-- LiDAR: x, y là tâm đầu quay của mẫu X3 trong CAD.
+       [ƯỚC LƯỢNG] CAD đang dùng X3 thay tạm cho X3 Pro, và độ cao mặt phẳng
+       quét (0,245 m từ sàn) chưa được đo. -->
+  <xacro:property name="lidar_x" value="0.0355"/>
+  <xacro:property name="lidar_y" value="0.0"/>
+  <xacro:property name="lidar_scan_h" value="0.245"/>
+  <xacro:property name="lidar_radius" value="0.0325"/>
+  <xacro:property name="lidar_bottom_h" value="0.2185"/>
+  <xacro:property name="lidar_top_h" value="0.2565"/>
+
+  <!-- Camera, cảm biến khoảng cách (ToF), IMU: vị trí [CAD].
+       Chiều gắn IMU [ƯỚC LƯỢNG]: coi như trùng hướng với robot. -->
+  <xacro:property name="camera_x" value="0.1235"/>
+  <xacro:property name="camera_y" value="-0.0034"/>
+  <xacro:property name="camera_z" value="0.0905"/>
+  <xacro:property name="tof_x" value="0.1116"/>
+  <xacro:property name="tof_z" value="0.0275"/>
+  <xacro:property name="imu_x" value="0.0"/>
+  <xacro:property name="imu_z" value="0.0695"/>
+
+  <!-- Khối lượng [ƯỚC LƯỢNG]: từ bảng dự trù H3 R03, cộng vỏ tính theo thể tích
+       CAD với nhựa PLA. Cần cân lại robot thật trước khi tin kết quả mô phỏng. -->
+  <xacro:property name="body_mass" value="3.53"/>
+  <xacro:property name="body_com_x" value="-0.035"/>
+  <xacro:property name="body_com_z" value="0.043"/>
+  <xacro:property name="wheel_mass" value="0.131"/>
+  <xacro:property name="caster_mass" value="0.145"/>
+  <xacro:property name="lidar_mass" value="0.170"/>
+
+</robot>
