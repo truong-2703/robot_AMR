@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!--
+  Khai báo với ros2_control: robot có hai bánh, mỗi bánh nhận lệnh gì và báo về gì.
+
+  plugin là phần giao tiếp với động cơ:
+    - Mô phỏng: gz_ros2_control/GazeboSimSystem (amr_gazebo truyền vào)
+    - Robot thật: sẽ viết sau, nói chuyện với Arduino
+  Các bộ điều khiển không biết bên dưới là Gazebo hay động cơ thật, nên khi
+  chuyển sang robot thật chỉ cần đổi plugin này.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Kích thước bánh ghi ở hai nơi: amr_params.xacro và controllers.yaml.
+       Quên sửa một nơi thì /odom sai mà không ai báo, nên kiểm tra ngay tại đây. -->
+  <xacro:property name="controllers" value="${xacro.load_yaml('$(find amr_control)/config/controllers.yaml')}"/>
+  <xacro:property name="drive" value="${controllers['diff_drive_controller']['ros__parameters']}"/>
+  <xacro:if value="${drive['wheel_radius'] != wheel_radius or drive['wheel_separation'] != wheel_separation}">
+    ${xacro.fatal('wheel_radius hoặc wheel_separation trong controllers.yaml khác amr_params.xacro')}
+  </xacro:if>
+
+  <xacro:macro name="wheel_interfaces" params="name">
+    <joint name="${name}_wheel_joint">
+      <command_interface name="velocity"/>   <!-- lệnh: tốc độ quay, rad/s -->
+      <state_interface name="position"/>     <!-- báo về: góc quay, rad -->
+      <state_interface name="velocity"/>     <!-- báo về: tốc độ quay, rad/s -->
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="amr_ros2_control" params="plugin">
+    <ros2_control name="amr_base" type="system">
+      <hardware>
+        <plugin>${plugin}</plugin>
+      </hardware>
+      <xacro:wheel_interfaces name="left"/>
+      <xacro:wheel_interfaces name="right"/>
+    </ros2_control>
+  </xacro:macro>
+
+</robot>

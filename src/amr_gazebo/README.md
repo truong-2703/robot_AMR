@@ -7,9 +7,10 @@ Dùng **Gazebo Fortress**, bản Gazebo [chính thức đi kèm ROS 2 Humble](ht
 | File | Nội dung |
 |---|---|
 | `worlds/room.sdf` | Phòng 6 × 5 m, có một vách ngăn và bốn vật cản |
-| `urdf/amr_gazebo.urdf.xacro` | Robot từ `amr_description`, thêm LiDAR giả lập, bộ lái hai bánh và độ bám |
+| `urdf/amr_gazebo.urdf.xacro` | Robot từ `amr_description`, thêm LiDAR giả lập, độ bám và phần nối ros2_control với Gazebo |
 | `config/bridge.yaml` | Các topic đi qua lại giữa Gazebo và ROS 2 |
-| `launch/gazebo.launch.py` | Mở phòng, thả robot, bật cầu nối |
+| `config/controllers_sim.yaml` | Các giá trị của bộ điều khiển chỉ dùng khi mô phỏng |
+| `launch/gazebo.launch.py` | Mở phòng, thả robot, bật bộ điều khiển và cầu nối |
 
 ## Chạy
 
@@ -31,7 +32,7 @@ Tham số thêm sau lệnh launch:
 
 | Tham số | Mặc định | Tác dụng |
 |---|---|---|
-| `render_engine` | `ogre` | Giữ `ogre` trên WSL2. `ogre2` đẹp hơn nhưng làm Gazebo văng trên WSL2 ([lỗi đã biết](https://github.com/gazebosim/gz-rendering/issues/662)) |
+| `render_engine` | tự chọn | `ogre` trên WSL2 vì `ogre2` làm Gazebo văng ([lỗi đã biết](https://github.com/gazebosim/gz-rendering/issues/662)), `ogre2` trên máy cài Ubuntu trực tiếp vì `ogre` có thể làm LiDAR đo sai |
 | `headless` | `false` | `true`: không mở cửa sổ Gazebo, máy nhẹ hơn |
 | `rviz` | `true` | `false`: không mở RViz |
 | `x`, `y`, `yaw` | `0` | Vị trí và hướng thả robot |
@@ -39,11 +40,16 @@ Tham số thêm sau lệnh launch:
 ## Dữ liệu đi như thế nào
 
 ```text
-bàn phím -- /cmd_vel --> cầu nối --> Gazebo quay hai bánh
-RViz    <-- /scan, /odom, /tf, /joint_states -- cầu nối <-- Gazebo
+bàn phím -- /cmd_vel --> amr_control --> hai bánh trong Gazebo
+RViz    <-- /odom, /tf, /joint_states -- amr_control <-- hai bánh trong Gazebo
+RViz    <-- /scan -- cầu nối <-- LiDAR trong Gazebo
 ```
 
 `/odom` được tính từ góc quay của bánh, giống như robot thật tính từ encoder. Vì vậy khi robot húc vào tường và bánh trượt, `/odom` vẫn tăng dù robot đứng yên.
+
+## Kiểm tra LiDAR
+
+Trong RViz, các chấm LiDAR phải nằm trên tường và vật cản. Nếu chúng dồn thành một vòng nhỏ quanh robot (mọi tia đều báo khoảng 0,12 m) thì thử bộ vẽ còn lại, ví dụ thêm `render_engine:=ogre2`.
 
 ## Tự thử
 
@@ -57,9 +63,8 @@ RViz    <-- /scan, /odom, /tf, /joint_states -- cầu nối <-- Gazebo
 
 ## Số liệu ước lượng
 
-Tốc độ và gia tốc tối đa, độ bám, độ nhiễu LiDAR và khối lượng robot chưa đo trên robot thật. Mô phỏng này đủ để học và thử thuật toán, chưa đủ để kết luận về động cơ.
+Tốc độ và gia tốc tối đa (nằm trong `amr_control/config/controllers.yaml`), độ bám, độ nhiễu LiDAR và khối lượng robot chưa đo trên robot thật. Mô phỏng này đủ để học và thử thuật toán, chưa đủ để kết luận về động cơ.
 
 ## Sẽ thêm
 
 - Camera và IMU giả lập.
-- Thay bộ lái có sẵn của Gazebo bằng `amr_control` (ros2_control).

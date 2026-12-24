@@ -1,0 +1,57 @@
+# Cấu hình các bộ điều khiển của AMR-01. Mô phỏng và robot thật dùng chung file này.
+# Sửa xong thì tắt launch rồi chạy lại.
+#
+# [ƯỚC LƯỢNG]  chưa đo trên robot thật, cần cập nhật sau
+
+controller_manager:
+  ros__parameters:
+    # Mỗi giây chạy bao nhiêu vòng: đọc encoder, tính toán, ra lệnh cho bánh
+    update_rate: 50
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+# joint_state_broadcaster không cần cấu hình: nó chỉ đọc góc quay hai bánh rồi
+# phát lên /joint_states.
+
+# Đổi /cmd_vel thành tốc độ từng bánh, và tính /odom từ góc quay của bánh
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+
+    # Phải khớp với amr_params.xacro (mét). Lệch nhau thì launch sẽ báo lỗi.
+    wheel_radius: 0.0435
+    wheel_separation: 0.284
+
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    enable_odom_tf: true   # phát khung tọa độ odom -> base_footprint
+    publish_rate: 50.0     # số lần phát /odom mỗi giây
+    # Độ tin cậy của /odom [ƯỚC LƯỢNG], theo thứ tự x, y, z, roll, pitch, yaw
+    pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+
+    # false: /cmd_vel dùng kiểu Twist, giống teleop_twist_keyboard và Nav2 của Humble
+    use_stamped_vel: false
+    # Quá 0,5 giây không có lệnh mới thì dừng robot, phòng khi mất kết nối.
+    # Khi mô phỏng, giá trị này bị ghi đè trong amr_gazebo/config/controllers_sim.yaml.
+    cmd_vel_timeout: 0.5
+
+    # Giới hạn tiến và lùi [ƯỚC LƯỢNG]: m/s và m/s²
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 0.5
+    linear.x.min_velocity: -0.5
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 1.0
+    linear.x.min_acceleration: -1.0
+
+    # Giới hạn quay [ƯỚC LƯỢNG]: rad/s và rad/s²
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 4.0
+    angular.z.min_acceleration: -4.0
