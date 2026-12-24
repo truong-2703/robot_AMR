@@ -7,7 +7,8 @@ Mô tả hình dáng robot để RViz, Gazebo và Nav2 cùng dùng một mô hì
 | `urdf/amr_params.xacro` | Mọi kích thước và khối lượng. Muốn đổi robot thì sửa ở đây. |
 | `urdf/amr.urdf.xacro` | Các bộ phận (link) và khớp nối (joint) |
 | `launch/description.launch.py` | Đọc URDF và phát khung tọa độ (TF) |
-| `rviz/amr.rviz` | Cấu hình cửa sổ RViz |
+| `rviz/amr.rviz` | Cấu hình RViz khi xem robot |
+| `rviz/amr_sim.rviz` | Cấu hình RViz khi chạy mô phỏng, có thêm LiDAR và đường đi |
 
 ## Khung tọa độ
 

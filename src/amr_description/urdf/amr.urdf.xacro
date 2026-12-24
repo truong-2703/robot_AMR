@@ -81,7 +81,7 @@
       </visual>
       <collision>
         <origin rpy="${pi/2} 0 0"/>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_contact_width}"/></geometry>
       </collision>
       <inertial>
         <mass value="${wheel_mass}"/>

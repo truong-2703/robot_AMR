@@ -5,7 +5,7 @@ find_package(ament_cmake REQUIRED)
 
 # Chép các thư mục này vào install/ để ROS 2 tìm thấy khi chạy.
 install(
-  DIRECTORY launch worlds
+  DIRECTORY config launch urdf worlds
   DESTINATION share/${PROJECT_NAME}
 )
 
