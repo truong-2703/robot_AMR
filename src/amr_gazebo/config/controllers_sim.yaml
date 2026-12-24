@@ -2,6 +2,8 @@
 
 diff_drive_controller:
   ros__parameters:
-    # 0: giữ lệnh cuối cùng cho tới khi có lệnh mới. Nhờ vậy lái bằng bàn phím chỉ
-    # cần bấm một lần. Robot thật không dùng file này, nên vẫn tự dừng khi mất lệnh.
-    cmd_vel_timeout: 0.0
+    # Giữ lệnh cuối cùng trong 86400 giây (1 ngày), coi như không tự dừng. Nhờ vậy
+    # lái bằng bàn phím chỉ cần bấm một lần. Đừng đặt 0: diff_drive_controller bản
+    # cũ hiểu 0 là luôn quá hạn, nên robot đứng yên.
+    # Robot thật không dùng file này, nên vẫn tự dừng khi mất lệnh.
+    cmd_vel_timeout: 86400.0
