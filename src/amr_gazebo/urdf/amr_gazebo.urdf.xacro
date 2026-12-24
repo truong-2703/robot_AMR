@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<!--
+  Robot AMR-01 dùng trong Gazebo.
+
+  File này lấy nguyên mô hình từ amr_description rồi thêm phần chỉ mô phỏng
+  mới cần: độ bám của bánh, LiDAR giả lập và bộ lái hai bánh.
+  Muốn đổi kích thước robot thì sửa amr_params.xacro, không sửa ở đây.
+
+  [HÃNG]       theo tài liệu của nhà sản xuất
+  [ƯỚC LƯỢNG]  chưa đo trên robot thật, cần cập nhật sau
+-->
+<robot name="amr_01" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find amr_description)/urdf/amr.urdf.xacro"/>
+
+  <!-- Giới hạn chuyển động [ƯỚC LƯỢNG]: m/s, m/s², rad/s, rad/s² -->
+  <xacro:property name="max_linear_vel" value="0.5"/>
+  <xacro:property name="max_linear_acc" value="1.0"/>
+  <xacro:property name="max_angular_vel" value="2.0"/>
+  <xacro:property name="max_angular_acc" value="4.0"/>
+
+  <!-- ===== Độ bám với sàn [ƯỚC LƯỢNG] ===== -->
+
+  <gazebo reference="left_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <!-- Bi tựa phải trượt được theo mọi hướng, nên gần như không bám -->
+  <gazebo reference="caster_link">
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
+  </gazebo>
+
+  <!-- ===== LiDAR ===== -->
+
+  <gazebo reference="laser_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>scan</topic>
+      <!-- Ghi tên khung tọa độ này vào /scan để RViz biết tia quét xuất phát từ đâu -->
+      <ignition_frame_id>laser_link</ignition_frame_id>
+      <!-- Theo tài liệu YDLIDAR X3 [HÃNG]: 8 vòng/giây, mỗi tia cách nhau 0,96 độ,
+           đo từ 0,12 m đến 8 m. Độ nhiễu là [ƯỚC LƯỢNG]. -->
+      <update_rate>8</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>375</samples>
+            <resolution>1</resolution>
+            <min_angle>${-pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===== Bộ lái hai bánh ===== -->
+
+  <!-- Nhận /cmd_vel, quay hai bánh và tính /odom từ góc quay của bánh.
+       Đây là bản tạm có sẵn trong Gazebo, sau này amr_control sẽ thay thế. -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-diff-drive-system"
+            name="ignition::gazebo::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+
+      <max_linear_velocity>${max_linear_vel}</max_linear_velocity>
+      <min_linear_velocity>${-max_linear_vel}</min_linear_velocity>
+      <max_linear_acceleration>${max_linear_acc}</max_linear_acceleration>
+      <min_linear_acceleration>${-max_linear_acc}</min_linear_acceleration>
+      <max_angular_velocity>${max_angular_vel}</max_angular_velocity>
+      <min_angular_velocity>${-max_angular_vel}</min_angular_velocity>
+      <max_angular_acceleration>${max_angular_acc}</max_angular_acceleration>
+      <min_angular_acceleration>${-max_angular_acc}</min_angular_acceleration>
+
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+
+    <!-- Góc quay của hai bánh, để bánh trong RViz cũng quay theo -->
+    <plugin filename="ignition-gazebo-joint-state-publisher-system"
+            name="ignition::gazebo::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+</robot>

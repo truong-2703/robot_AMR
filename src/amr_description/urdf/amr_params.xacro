@@ -19,6 +19,10 @@
   <!-- Bánh chủ động [CAD] -->
   <xacro:property name="wheel_radius" value="0.0435"/>
   <xacro:property name="wheel_width" value="0.040"/>
+  <!-- Bề rộng phần lốp chạm sàn khi mô phỏng. Để mỏng cho điểm chạm nằm đúng tâm
+       lốp: nếu dùng cả 40 mm, Gazebo tì lên mép trong của lốp và robot quay
+       lố khoảng 14% so với /odom. -->
+  <xacro:property name="wheel_contact_width" value="0.004"/>
   <!-- Khoảng cách tâm hai lốp. amr_control sẽ dùng đúng số này. -->
   <xacro:property name="wheel_separation" value="0.284"/>
 
