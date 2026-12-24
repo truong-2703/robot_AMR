@@ -3,7 +3,7 @@
   Robot AMR-01 dùng trong Gazebo.
 
   File này lấy nguyên mô hình từ amr_description rồi thêm phần chỉ mô phỏng
-  mới cần: độ bám của bánh, LiDAR giả lập và bộ lái hai bánh.
+  mới cần: độ bám của bánh, LiDAR giả lập và phần nối ros2_control với Gazebo.
   Muốn đổi kích thước robot thì sửa amr_params.xacro, không sửa ở đây.
 
   [HÃNG]       theo tài liệu của nhà sản xuất
@@ -12,12 +12,6 @@
 <robot name="amr_01" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <xacro:include filename="$(find amr_description)/urdf/amr.urdf.xacro"/>
-
-  <!-- Giới hạn chuyển động [ƯỚC LƯỢNG]: m/s, m/s², rad/s, rad/s² -->
-  <xacro:property name="max_linear_vel" value="0.5"/>
-  <xacro:property name="max_linear_acc" value="1.0"/>
-  <xacro:property name="max_angular_vel" value="2.0"/>
-  <xacro:property name="max_angular_acc" value="4.0"/>
 
   <!-- ===== Độ bám với sàn [ƯỚC LƯỢNG] ===== -->
 
@@ -71,41 +65,24 @@
     </sensor>
   </gazebo>
 
-  <!-- ===== Bộ lái hai bánh ===== -->
+  <!-- ===== ros2_control ===== -->
 
-  <!-- Nhận /cmd_vel, quay hai bánh và tính /odom từ góc quay của bánh.
-       Đây là bản tạm có sẵn trong Gazebo, sau này amr_control sẽ thay thế. -->
+  <!-- Hai bánh trong Gazebo đóng vai phần cứng -->
+  <xacro:include filename="$(find amr_control)/urdf/amr_ros2_control.xacro"/>
+  <xacro:amr_ros2_control plugin="gz_ros2_control/GazeboSimSystem"/>
+
+  <!-- Chạy controller_manager bên trong Gazebo. Bản cho Fortress vẫn dùng tên cũ
+       "ign_ros2_control" ở đây. File <parameters> sau ghi đè file trước. -->
   <gazebo>
-    <plugin filename="ignition-gazebo-diff-drive-system"
-            name="ignition::gazebo::systems::DiffDrive">
-      <left_joint>left_wheel_joint</left_joint>
-      <right_joint>right_wheel_joint</right_joint>
-      <wheel_separation>${wheel_separation}</wheel_separation>
-      <wheel_radius>${wheel_radius}</wheel_radius>
-
-      <max_linear_velocity>${max_linear_vel}</max_linear_velocity>
-      <min_linear_velocity>${-max_linear_vel}</min_linear_velocity>
-      <max_linear_acceleration>${max_linear_acc}</max_linear_acceleration>
-      <min_linear_acceleration>${-max_linear_acc}</min_linear_acceleration>
-      <max_angular_velocity>${max_angular_vel}</max_angular_velocity>
-      <min_angular_velocity>${-max_angular_vel}</min_angular_velocity>
-      <max_angular_acceleration>${max_angular_acc}</max_angular_acceleration>
-      <min_angular_acceleration>${-max_angular_acc}</min_angular_acceleration>
-
-      <topic>cmd_vel</topic>
-      <odom_topic>odom</odom_topic>
-      <tf_topic>tf</tf_topic>
-      <frame_id>odom</frame_id>
-      <child_frame_id>base_footprint</child_frame_id>
-      <odom_publish_frequency>30</odom_publish_frequency>
-    </plugin>
-
-    <!-- Góc quay của hai bánh, để bánh trong RViz cũng quay theo -->
-    <plugin filename="ignition-gazebo-joint-state-publisher-system"
-            name="ignition::gazebo::systems::JointStatePublisher">
-      <topic>joint_states</topic>
-      <joint_name>left_wheel_joint</joint_name>
-      <joint_name>right_wheel_joint</joint_name>
+    <plugin filename="ign_ros2_control-system"
+            name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <parameters>$(find amr_control)/config/controllers.yaml</parameters>
+      <parameters>$(find amr_gazebo)/config/controllers_sim.yaml</parameters>
+      <!-- Đổi tên topic riêng của bộ điều khiển thành tên quen dùng -->
+      <ros>
+        <remapping>/diff_drive_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+        <remapping>/diff_drive_controller/odom:=/odom</remapping>
+      </ros>
     </plugin>
   </gazebo>
 

@@ -2,6 +2,9 @@
 # cần đi qua lại thì phải khai báo ở đây.
 #   GZ_TO_ROS: Gazebo gửi sang ROS 2
 #   ROS_TO_GZ: ROS 2 gửi sang Gazebo
+#
+# /cmd_vel, /odom, /joint_states và /tf không có ở đây: các bộ điều khiển của
+# amr_control chạy ngay trong Gazebo và nói chuyện thẳng với ROS 2.
 
 # Giờ mô phỏng. Mọi node ROS 2 phải dùng giờ này (use_sim_time: true).
 - ros_topic_name: /clock
@@ -10,37 +13,9 @@
   gz_type_name: ignition.msgs.Clock
   direction: GZ_TO_ROS
 
-# Lệnh lái robot
-- ros_topic_name: /cmd_vel
-  gz_topic_name: /cmd_vel
-  ros_type_name: geometry_msgs/msg/Twist
-  gz_type_name: ignition.msgs.Twist
-  direction: ROS_TO_GZ
-
 # Dữ liệu LiDAR
 - ros_topic_name: /scan
   gz_topic_name: /scan
   ros_type_name: sensor_msgs/msg/LaserScan
   gz_type_name: ignition.msgs.LaserScan
-  direction: GZ_TO_ROS
-
-# Vị trí robot tính từ góc quay hai bánh
-- ros_topic_name: /odom
-  gz_topic_name: /odom
-  ros_type_name: nav_msgs/msg/Odometry
-  gz_type_name: ignition.msgs.Odometry
-  direction: GZ_TO_ROS
-
-# Khung tọa độ odom -> base_footprint
-- ros_topic_name: /tf
-  gz_topic_name: /tf
-  ros_type_name: tf2_msgs/msg/TFMessage
-  gz_type_name: ignition.msgs.Pose_V
-  direction: GZ_TO_ROS
-
-# Góc quay hai bánh
-- ros_topic_name: /joint_states
-  gz_topic_name: /joint_states
-  ros_type_name: sensor_msgs/msg/JointState
-  gz_type_name: ignition.msgs.Model
   direction: GZ_TO_ROS

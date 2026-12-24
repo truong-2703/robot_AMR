@@ -1,0 +1,7 @@
+# Các giá trị chỉ dùng khi mô phỏng, ghi đè lên amr_control/config/controllers.yaml.
+
+diff_drive_controller:
+  ros__parameters:
+    # 0: giữ lệnh cuối cùng cho tới khi có lệnh mới. Nhờ vậy lái bằng bàn phím chỉ
+    # cần bấm một lần. Robot thật không dùng file này, nên vẫn tự dừng khi mất lệnh.
+    cmd_vel_timeout: 0.0

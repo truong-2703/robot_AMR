@@ -11,7 +11,7 @@ Code ROS 2 Humble cho AMR-01, robot hai bánh vi sai.
 | [src/amr_description](src/amr_description) | Mô hình robot (URDF), khung tọa độ, cấu hình RViz | Chạy được |
 | [src/amr_bringup](src/amr_bringup) | File launch để khởi động hệ thống bằng một lệnh | Chạy được, có xem robot và mô phỏng |
 | [src/amr_gazebo](src/amr_gazebo) | Phòng ảo Gazebo Fortress, LiDAR giả lập | Chạy được |
-| [src/amr_control](src/amr_control) | Điều khiển hai bánh bằng ros2_control | Khung |
+| [src/amr_control](src/amr_control) | Điều khiển hai bánh bằng ros2_control | Chạy được trong Gazebo |
 | [src/amr_navigation](src/amr_navigation) | Vẽ bản đồ (SLAM) và tự đi tới đích (Nav2) | Khung |
 | [firmware](firmware) | Code Arduino Uno đọc encoder, chạy động cơ | Khung |
 
