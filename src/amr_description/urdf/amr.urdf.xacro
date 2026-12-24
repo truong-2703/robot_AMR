@@ -1,0 +1,249 @@
+<?xml version="1.0"?>
+<!--
+  Mô hình robot AMR-01, dựng bằng các khối đơn giản.
+
+  Cây khung tọa độ:
+    base_footprint                 hình chiếu của robot xuống sàn
+    └── base_link                  giữa trục hai bánh
+        ├── left_wheel_link        quay
+        ├── right_wheel_link       quay
+        ├── caster_link
+        ├── bumper_link            cản trước
+        ├── laser_link             mặt phẳng quét của LiDAR
+        ├── camera_link
+        │   └── camera_optical_link
+        ├── tof_link
+        └── imu_link
+
+  Ngoài ra có vài link chỉ để nhìn: tray, estop, left/right_wheel_mark.
+-->
+<robot name="amr_01" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="amr_params.xacro"/>
+
+  <material name="dark_grey"><color rgba="0.55 0.57 0.60 1"/></material>
+  <material name="black"><color rgba="0.08 0.08 0.08 1"/></material>
+  <material name="teal"><color rgba="0.10 0.40 0.46 1"/></material>
+  <material name="red"><color rgba="0.80 0.10 0.08 1"/></material>
+  <material name="silver"><color rgba="0.72 0.73 0.78 1"/></material>
+
+  <!-- ===== Macro: khối dùng lại nhiều lần ===== -->
+
+  <!-- Quán tính của hình hộp đặc -->
+  <xacro:macro name="box_inertial" params="mass x y z *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (y*y + z*z) / 12}" ixy="0" ixz="0"
+               iyy="${mass * (x*x + z*z) / 12}" iyz="0"
+               izz="${mass * (x*x + y*y) / 12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Một phần vỏ, cho bằng các mép trước, sau và trên -->
+  <xacro:macro name="body_box" params="x_min x_max top_h">
+    <xacro:property name="center" value="${(x_min + x_max) / 2} 0 ${(body_bottom_h + top_h) / 2 - wheel_radius}"/>
+    <xacro:property name="size" value="${x_max - x_min} ${body_width} ${top_h - body_bottom_h}"/>
+    <visual>
+      <origin xyz="${center}"/>
+      <geometry><box size="${size}"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="${center}"/>
+      <geometry><box size="${size}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <!-- Chi tiết chỉ để nhìn. Mỗi chi tiết là một link riêng vì RViz của Humble
+       chỉ dùng một màu cho cả link. -->
+  <xacro:macro name="decoration" params="name parent xyz color *shape">
+    <link name="${name}_link">
+      <visual>
+        <geometry><xacro:insert_block name="shape"/></geometry>
+        <material name="${color}"/>
+      </visual>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <origin xyz="${xyz}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Bánh chủ động. side = 1 là bên trái, -1 là bên phải -->
+  <xacro:macro name="drive_wheel" params="name side">
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="${wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width) / 12}" ixy="0" ixz="0"
+                 iyy="${wheel_mass * wheel_radius * wheel_radius / 2}" iyz="0"
+                 izz="${wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width) / 12}"/>
+      </inertial>
+    </link>
+
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="0 ${side * wheel_separation / 2} 0"/>
+      <!-- Trục Y: góc quay dương nghĩa là robot tiến -->
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- Thanh sáng trên mặt bánh, giúp nhìn thấy bánh đang quay -->
+    <xacro:decoration name="${name}_wheel_mark" parent="${name}_wheel_link"
+                      xyz="0 ${side * wheel_width / 2} 0" color="silver">
+      <box size="${wheel_radius * 1.5} 0.002 0.010"/>
+    </xacro:decoration>
+  </xacro:macro>
+
+  <!-- ===== Thân robot ===== -->
+
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}"/>
+  </joint>
+
+  <link name="base_link">
+    <xacro:body_box x_min="${body_front_x_min}" x_max="${body_front_x_max}" top_h="${body_front_top_h}"/>
+    <xacro:body_box x_min="${body_rear_x_min}" x_max="${body_rear_x_max}" top_h="${body_rear_top_h}"/>
+
+    <xacro:box_inertial mass="${body_mass}" x="0.3445" y="${body_width}" z="0.17">
+      <origin xyz="${body_com_x} 0 ${body_com_z}"/>
+    </xacro:box_inertial>
+  </link>
+
+  <!-- Cản trước -->
+  <link name="bumper_link">
+    <visual>
+      <geometry><box size="${bumper_thickness} ${bumper_width} ${bumper_height}"/></geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <geometry><box size="${bumper_thickness} ${bumper_width} ${bumper_height}"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="bumper_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="bumper_link"/>
+    <origin xyz="${bumper_x} 0 ${bumper_z}"/>
+  </joint>
+
+  <!-- Khay hàng và nút dừng khẩn: chỉ để nhìn, không tính va chạm -->
+  <xacro:decoration name="tray" parent="base_link" xyz="-0.086 0 ${0.1585 - wheel_radius}" color="teal">
+    <box size="0.140 0.160 0.005"/>
+  </xacro:decoration>
+  <xacro:decoration name="estop" parent="base_link" xyz="-0.190 0 ${0.174 - wheel_radius}" color="red">
+    <cylinder radius="0.020" length="0.032"/>
+  </xacro:decoration>
+
+  <!-- ===== Bánh xe ===== -->
+
+  <xacro:drive_wheel name="left" side="1"/>
+  <xacro:drive_wheel name="right" side="-1"/>
+
+  <!-- Bi tựa: khối cầu cố định, trượt trên sàn thay cho bi lăn -->
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="${caster_mass}" x="0.043" y="0.070" z="0.030">
+      <origin xyz="0 0 0"/>
+    </xacro:box_inertial>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="${caster_x} 0 ${caster_radius - wheel_radius}"/>
+  </joint>
+
+  <!-- ===== Cảm biến ===== -->
+
+  <link name="laser_link">
+    <xacro:property name="lidar_height" value="${lidar_top_h - lidar_bottom_h}"/>
+    <xacro:property name="lidar_center" value="0 0 ${(lidar_top_h + lidar_bottom_h) / 2 - lidar_scan_h}"/>
+    <visual>
+      <origin xyz="${lidar_center}"/>
+      <geometry><cylinder radius="${lidar_radius}" length="${lidar_height}"/></geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="${lidar_center}"/>
+      <geometry><cylinder radius="${lidar_radius}" length="${lidar_height}"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="${lidar_mass}" x="0.095" y="0.069" z="${lidar_height}">
+      <origin xyz="${lidar_center}"/>
+    </xacro:box_inertial>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
+    <origin xyz="${lidar_x} ${lidar_y} ${lidar_scan_h - wheel_radius}"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <origin rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.0105" length="0.003"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${camera_x} ${camera_y} ${camera_z}"/>
+  </joint>
+
+  <!-- Khung ảnh theo chuẩn camera của ROS: Z nhìn ra trước, X sang phải, Y xuống -->
+  <link name="camera_optical_link"/>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_link"/>
+    <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <!-- ToF nằm sau vỏ, nên phần nhìn thấy được vẽ ở mặt trước của vỏ -->
+  <link name="tof_link">
+    <visual>
+      <origin xyz="${body_front_x_max - tof_x} 0 0"/>
+      <geometry><box size="0.002 0.026 0.016"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <joint name="tof_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="tof_link"/>
+    <origin xyz="${tof_x} 0 ${tof_z}"/>
+  </joint>
+
+  <link name="imu_link"/>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="${imu_x} 0 ${imu_z}"/>
+  </joint>
+
+</robot>
