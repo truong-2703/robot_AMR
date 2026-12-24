@@ -24,7 +24,7 @@ def generate_launch_description():
                 PathJoinSubstitution(
                     [description_share, 'launch', 'description.launch.py']))),
 
-        # Góc quay của hai bánh. Sau này amr_control sẽ phát thay cho node này.
+        # Góc quay của hai bánh. Khi chạy mô phỏng thì Gazebo phát thay cho node này.
         Node(
             package='joint_state_publisher_gui',
             executable='joint_state_publisher_gui',

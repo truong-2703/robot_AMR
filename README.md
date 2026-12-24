@@ -9,8 +9,8 @@ Code ROS 2 Humble cho AMR-01, robot hai bánh vi sai.
 | Thư mục | Nhiệm vụ | Trạng thái |
 |---|---|---|
 | [src/amr_description](src/amr_description) | Mô hình robot (URDF), khung tọa độ, cấu hình RViz | Chạy được |
-| [src/amr_bringup](src/amr_bringup) | File launch để khởi động hệ thống bằng một lệnh | Chạy được, mới có phần xem robot |
-| [src/amr_gazebo](src/amr_gazebo) | Phòng ảo và cảm biến giả lập | Khung |
+| [src/amr_bringup](src/amr_bringup) | File launch để khởi động hệ thống bằng một lệnh | Chạy được, có xem robot và mô phỏng |
+| [src/amr_gazebo](src/amr_gazebo) | Phòng ảo Gazebo Fortress, LiDAR giả lập | Chạy được |
 | [src/amr_control](src/amr_control) | Điều khiển hai bánh bằng ros2_control | Khung |
 | [src/amr_navigation](src/amr_navigation) | Vẽ bản đồ (SLAM) và tự đi tới đích (Nav2) | Khung |
 | [firmware](firmware) | Code Arduino Uno đọc encoder, chạy động cơ | Khung |
@@ -54,6 +54,16 @@ ros2 launch amr_bringup display.launch.py
 Bạn sẽ thấy RViz và một cửa sổ nhỏ có hai thanh trượt. Kéo thanh trượt thì bánh xe quay.
 
 Mỗi terminal mới đều phải `source` lại hai file `setup.bash` ở trên. Quên bước này thì ROS 2 báo `Package 'amr_bringup' not found`.
+
+## Chạy robot trong Gazebo
+
+```bash
+ros2 launch amr_bringup simulation.launch.py
+```
+
+![AMR-01 trong phòng ảo Gazebo](docs/images/amr_gazebo.png)
+
+Cách lái bằng bàn phím và các tùy chọn: xem [amr_gazebo](src/amr_gazebo).
 
 ## Quy ước nhánh
 

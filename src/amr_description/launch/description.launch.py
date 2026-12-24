@@ -9,13 +9,17 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
-    urdf_file = PathJoinSubstitution(
+    default_model = PathJoinSubstitution(
         [FindPackageShare('amr_description'), 'urdf', 'amr.urdf.xacro'])
 
     # xacro là URDF có biến và macro. Lệnh này đổi nó thành URDF thường.
-    robot_description = ParameterValue(Command(['xacro ', urdf_file]), value_type=str)
+    robot_description = ParameterValue(
+        Command(['xacro ', LaunchConfiguration('model')]), value_type=str)
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'model', default_value=default_model,
+            description='File xacro của robot. Gazebo dùng bản có thêm cảm biến giả lập'),
         DeclareLaunchArgument(
             'use_sim_time', default_value='false',
             description='Đặt true khi chạy với Gazebo'),
